@@ -17,6 +17,17 @@ class UserService:
     def get_or_create_profile(self, auth: AuthContext) -> dict[str, Any]:
         existing = self.repo.get_user(auth.user_id)
         if existing:
+            if auth.role in {"STUDENT", "ORGANIZER", "ADMIN"} and existing.get("role") != auth.role:
+                now_iso = utc_now_iso()
+                existing = self.repo.update_user_profile(
+                    auth.user_id,
+                    {
+                        "role": auth.role,
+                        "updated_at": now_iso,
+                        "GSI1PK": f"ROLE#{auth.role}",
+                        "GSI1SK": f"{existing.get('created_at', now_iso)}#{auth.user_id}",
+                    },
+                )
             return self._sanitize_user(existing)
 
         now_iso = utc_now_iso()
