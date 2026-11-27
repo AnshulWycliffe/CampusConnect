@@ -89,6 +89,31 @@ def _build_api_event(req, claims: dict | None) -> dict:
     }
 
 
+@app.route("/config", methods=["GET"])
+@app.route("/api/config", methods=["GET"])
+def get_public_config():
+    """Expose non-sensitive public environment configs to frontend."""
+    domain = os.environ.get("COGNITO_DOMAIN", "")
+    prefix = os.environ.get("COGNITO_DOMAIN_PREFIX", "")
+    region = os.environ.get("AWS_REGION", os.environ.get("AWS_DEFAULT_REGION", "ap-southeast-2"))
+    if not domain and prefix:
+        domain = f"https://{prefix}.auth.{region}.amazoncognito.com"
+
+    resp = jsonify(
+        {
+            "success": True,
+            "data": {
+                "cognitoClientId": os.environ.get("COGNITO_CLIENT_ID", ""),
+                "cognitoDomain": domain,
+                "appEnv": os.environ.get("APP_ENV", "dev"),
+                "awsRegion": region,
+            },
+        }
+    )
+    resp.headers["Access-Control-Allow-Origin"] = os.environ.get("ALLOWED_ORIGIN", "*")
+    return resp
+
+
 @app.route("/", defaults={"path": ""}, methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"])
 @app.route("/<path:path>", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"])
 def handle_request(path: str):

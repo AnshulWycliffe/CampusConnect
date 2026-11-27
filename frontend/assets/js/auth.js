@@ -1,5 +1,5 @@
 // CampusConnect Cognito Hosted UI Authentication (OAuth2 Authorization Code + PKCE)
-import { CONFIG, getBasePath } from "./config.js";
+import { CONFIG, getBasePath, initConfig } from "./config.js";
 
 const STORAGE_KEYS = {
   ACCESS_TOKEN: "cc_access_token",
@@ -42,6 +42,10 @@ function getLogoutUri() {
 }
 
 export async function startLogin(isSignup = false) {
+  await initConfig();
+  if (!CONFIG.COGNITO_CLIENT_ID || !CONFIG.COGNITO_DOMAIN) {
+    throw new Error("Cognito is not configured. Please ensure environment variables are set.");
+  }
   const { verifier, challenge } = await generatePkcePair();
   const state = base64UrlEncode(window.crypto.getRandomValues(new Uint8Array(16)));
   sessionStorage.setItem(STORAGE_KEYS.PKCE_VERIFIER, verifier);
@@ -61,6 +65,7 @@ export async function startLogin(isSignup = false) {
 }
 
 export async function handleOAuthCallback(code, returnedState) {
+  await initConfig();
   const expectedState = sessionStorage.getItem(STORAGE_KEYS.OAUTH_STATE);
   const verifier = sessionStorage.getItem(STORAGE_KEYS.PKCE_VERIFIER);
   if (!verifier || (expectedState && returnedState !== expectedState)) {

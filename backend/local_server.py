@@ -200,6 +200,20 @@ def _make_lambda_event(req) -> dict:
     }
 
 
+@app.route("/config", methods=["GET"])
+@app.route("/api/config", methods=["GET"])
+def get_config():
+    return {
+        "success": True,
+        "data": {
+            "cognitoClientId": os.environ.get("COGNITO_CLIENT_ID", "local-dev-client"),
+            "cognitoDomain": "http://localhost:8000/auth",
+            "appEnv": "local",
+            "awsRegion": REGION,
+        },
+    }
+
+
 @app.route("/", defaults={"path": ""}, methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"])
 @app.route("/<path:path>", methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"])
 def proxy(path):

@@ -17,6 +17,7 @@ samconfig.toml.bak
 
 # Environment & Secrets
 .env
+.env.example
 .env.local
 *.pem
 *.key
