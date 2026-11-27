@@ -1,0 +1,46 @@
+/* CampusConnect Responsive Breakpoints */
+
+@media (max-width: 991.98px) {
+  .cc-dashboard-shell {
+    flex-direction: column;
+  }
+
+  .cc-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--cc-border);
+    padding: 0.75rem 1rem;
+  }
+
+  .cc-sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 0.4rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .cc-sidebar-link {
+    white-space: nowrap;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .cc-main-content {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cc-hero {
+    padding: 3rem 0;
+  }
+
+  .cc-stat-value {
+    font-size: 1.45rem;
+  }
+
+  .cc-toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
+}

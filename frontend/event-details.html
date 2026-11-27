@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Details — CampusConnect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div id="cc-navbar"></div>
+
+  <main class="container py-4 flex-grow-1">
+    <a href="events.html" class="btn btn-sm btn-cc-outline mb-3"><i class="bi bi-arrow-left me-1"></i>Back to Events</a>
+    <div id="event-details-container" class="cc-card p-4">
+      <div class="text-center py-5 text-muted-cc">Loading event details...</div>
+    </div>
+  </main>
+
+  <div id="cc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module">
+    import { renderLayout } from "./components/layout.js";
+    import { api } from "./assets/js/api.js";
+    import { isAuthenticated } from "./assets/js/auth.js";
+    import { registerForEvent } from "./assets/js/registration.js";
+    import { escapeHtml, formatDate, formatDateTime, getQueryParam, showToast, statusBadge } from "./assets/js/utils.js";
+
+    renderLayout();
+    const container = document.getElementById("event-details-container");
+    const eventId = getQueryParam("id");
+
+    if (!eventId) {
+      container.innerHTML = `<div class="alert alert-warning mb-0">No event ID specified.</div>`;
+    } else {
+      try {
+        const ev = await api.get(`/events/${encodeURIComponent(eventId)}`);
+        const isFull = ev.available_seats <= 0;
+        const poster = ev.poster_url
+          ? `<img src="${escapeHtml(ev.poster_url)}" alt="${escapeHtml(ev.title)}" class="img-fluid rounded mb-3" style="max-height: 360px; width: 100%; object-fit: cover;" />`
+          : "";
+
+        container.innerHTML = `
+          ${poster}
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <span class="cc-badge cc-badge-category me-2">${escapeHtml(ev.category)}</span>
+              ${statusBadge(ev.status)}
+              <h1 class="h2 mt-2 mb-1">${escapeHtml(ev.title)}</h1>
+              <div class="text-muted-cc small">Organized by <strong>${escapeHtml(ev.organizer_name || "Campus Organizer")}</strong></div>
+            </div>
+            <button id="btn-register-event" class="btn btn-cc-primary btn-lg" ${isFull ? "disabled" : ""}>
+              ${isFull ? "Event Full" : "Register Now"}
+            </button>
+          </div>
+          <hr />
+          <div class="row g-3 mb-4 small">
+            <div class="col-md-4"><i class="bi bi-calendar3 text-primary me-2"></i><strong>Date:</strong> ${escapeHtml(formatDate(ev.event_date))}</div>
+            <div class="col-md-4"><i class="bi bi-clock text-primary me-2"></i><strong>Time:</strong> ${escapeHtml(ev.start_time)} - ${escapeHtml(ev.end_time)}</div>
+            <div class="col-md-4"><i class="bi bi-geo-alt text-primary me-2"></i><strong>Venue:</strong> ${escapeHtml(ev.venue)}</div>
+            <div class="col-md-4"><i class="bi bi-people text-primary me-2"></i><strong>Availability:</strong> ${ev.available_seats} / ${ev.capacity} seats left</div>
+            <div class="col-md-4"><i class="bi bi-hourglass-split text-primary me-2"></i><strong>Deadline:</strong> ${escapeHtml(formatDateTime(ev.registration_deadline))}</div>
+            <div class="col-md-4"><i class="bi bi-envelope text-primary me-2"></i><strong>Contact:</strong> ${escapeHtml(ev.contact_info || "—")}</div>
+          </div>
+          <h5>About This Event</h5>
+          <p class="mb-0" style="white-space: pre-line;">${escapeHtml(ev.description)}</p>
+        `;
+
+        const regBtn = document.getElementById("btn-register-event");
+        regBtn.addEventListener("click", async () => {
+          if (!isAuthenticated()) {
+            window.location.href = `login.html?next=${encodeURIComponent(window.location.href)}`;
+            return;
+          }
+          regBtn.disabled = true;
+          regBtn.textContent = "Registering...";
+          try {
+            const reg = await registerForEvent(ev.event_id);
+            showToast("Registration confirmed! Redirecting to your QR ticket...", "success");
+            setTimeout(() => {
+              window.location.href = `ticket.html?registration_id=${encodeURIComponent(reg.registration_id)}`;
+            }, 900);
+          } catch (err) {
+            showToast(err.message, "danger");
+            regBtn.disabled = false;
+            regBtn.textContent = "Register Now";
+          }
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(err.message)}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+/* CampusConnect Design System — Core Tokens & Typography */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* Color Palette */
+  --cc-primary: #1E3A8A;
+  --cc-primary-hover: #172E6E;
+  --cc-primary-blue: #3B82F6;
+  --cc-primary-blue-hover: #2563EB;
+  --cc-secondary-teal: #22ADAE;
+  --cc-secondary-teal-hover: #1B8F90;
+  --cc-bg: #F8FAFC;
+  --cc-surface: #FFFFFF;
+  --cc-surface-muted: #F1F5F9;
+  --cc-border: #E2E8F0;
+  --cc-text: #0F172A;
+  --cc-text-secondary: #64748B;
+  --cc-success: #16A34A;
+  --cc-success-bg: #DCFCE7;
+  --cc-warning: #F59E0B;
+  --cc-warning-bg: #FEF3C7;
+  --cc-danger: #DC2626;
+  --cc-danger-bg: #FEE2E2;
+  --cc-info-bg: #DBEAFE;
+
+  /* Typography */
+  --cc-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Elevation & Radius */
+  --cc-radius-sm: 6px;
+  --cc-radius-md: 10px;
+  --cc-radius-lg: 14px;
+  --cc-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --cc-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --cc-shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1);
+
+  /* Layout */
+  --cc-navbar-height: 64px;
+  --cc-sidebar-width: 256px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--cc-font-sans);
+  background-color: var(--cc-bg);
+  color: var(--cc-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--cc-primary-blue);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--cc-primary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--cc-text);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.text-muted-cc {
+  color: var(--cc-text-secondary) !important;
+}
+
+.bg-surface-cc {
+  background-color: var(--cc-surface);
+}
+
+.border-cc {
+  border: 1px solid var(--cc-border);
+}
+
+/* Navbar */
+.cc-navbar {
+  height: var(--cc-navbar-height);
+  background-color: var(--cc-surface);
+  border-bottom: 1px solid var(--cc-border);
+  box-shadow: var(--cc-shadow-sm);
+  z-index: 1030;
+}
+
+.cc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--cc-primary);
+}
+
+.cc-brand-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: var(--cc-primary);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+/* Hero Section */
+.cc-hero {
+  background-color: var(--cc-primary);
+  color: #FFFFFF;
+  padding: 4.5rem 0;
+  border-bottom: 4px solid var(--cc-secondary-teal);
+}
+
+.cc-hero h1, .cc-hero p {
+  color: #FFFFFF;
+}
+
+.cc-hero-subtitle {
+  color: #CBD5E1 !important;
+  max-width: 640px;
+}
+
+/* Footer */
+.cc-footer {
+  background-color: var(--cc-surface);
+  border-top: 1px solid var(--cc-border);
+  padding: 2rem 0;
+  color: var(--cc-text-secondary);
+  font-size: 0.9rem;
+}

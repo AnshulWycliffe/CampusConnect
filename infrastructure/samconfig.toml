@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "campusconnect-dev"
+resolve_s3 = true
+s3_prefix = "campusconnect-dev"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "AppEnv=\"dev\" TableName=\"CampusConnect\" CognitoDomainPrefix=\"campusconnect-stthomascollegebhilai-dev\" FrontendCallbackUrls=\"http://localhost:5500/login.html,http://localhost:8080/login.html\" FrontendLogoutUrls=\"http://localhost:5500/index.html,http://localhost:8080/index.html\" AllowedCorsOrigin=\"*\""
+image_repositories = []
+disable_rollback = true
+
+[default.global.parameters]
+region = "ap-southeast-2"

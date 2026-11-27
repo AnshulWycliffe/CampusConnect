@@ -1,0 +1,251 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CampusConnect - Serverless Campus Event Management Platform
+  (DynamoDB Single-Table, Cognito PKCE, S3 Posters, IAM User for Vercel Python Backend)
+
+Parameters:
+  AppEnv:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment name.
+  TableName:
+    Type: String
+    Default: CampusConnect
+    Description: DynamoDB single-table name.
+  CognitoDomainPrefix:
+    Type: String
+    Default: campusconnect-auth-dev
+    Description: Globally unique Cognito Hosted UI domain prefix.
+  FrontendCallbackUrls:
+    Type: CommaDelimitedList
+    Default: "http://localhost:5500/login.html,http://localhost:8080/login.html"
+    Description: Allowed OAuth2 callback URLs for Cognito Hosted UI.
+  FrontendLogoutUrls:
+    Type: CommaDelimitedList
+    Default: "http://localhost:5500/index.html,http://localhost:8080/index.html"
+    Description: Allowed OAuth2 sign-out URLs for Cognito Hosted UI.
+  AllowedCorsOrigin:
+    Type: String
+    Default: "*"
+    Description: Allowed CORS origin for S3 presigned uploads.
+
+Resources:
+  # ==========================================
+  # 1. DynamoDB Single-Table Design
+  # ==========================================
+  CampusConnectTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref TableName
+      BillingMode: PAY_PER_REQUEST
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+        - AttributeName: GSI2PK
+          AttributeType: S
+        - AttributeName: GSI2SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI2
+          KeySchema:
+            - AttributeName: GSI2PK
+              KeyType: HASH
+            - AttributeName: GSI2SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  # ==========================================
+  # 2. S3 Bucket for Event Posters
+  # ==========================================
+  EventPostersBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - GET
+              - PUT
+              - HEAD
+            AllowedOrigins:
+              - !Ref AllowedCorsOrigin
+            MaxAge: 3600
+
+  # ==========================================
+  # 3. Amazon Cognito User Pool & Groups
+  # ==========================================
+  CampusConnectUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "campusconnect-users-${AppEnv}"
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: email
+          Required: true
+          Mutable: true
+        - Name: name
+          Required: true
+          Mutable: true
+        - Name: department
+          AttributeDataType: String
+          Mutable: true
+        - Name: student_id
+          AttributeDataType: String
+          Mutable: true
+
+  CampusConnectUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Ref CognitoDomainPrefix
+      UserPoolId: !Ref CampusConnectUserPool
+
+  CampusConnectUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub "campusconnect-web-${AppEnv}"
+      UserPoolId: !Ref CampusConnectUserPool
+      GenerateSecret: false
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - openid
+        - email
+        - profile
+      SupportedIdentityProviders:
+        - COGNITO
+      CallbackURLs: !Ref FrontendCallbackUrls
+      LogoutURLs: !Ref FrontendLogoutUrls
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  StudentGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: STUDENT
+      Description: Default campus student role
+      Precedence: 10
+      UserPoolId: !Ref CampusConnectUserPool
+
+  OrganizerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: ORGANIZER
+      Description: Approved campus event organizers
+      Precedence: 5
+      UserPoolId: !Ref CampusConnectUserPool
+
+  AdminGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: ADMIN
+      Description: CampusConnect platform administrators
+      Precedence: 1
+      UserPoolId: !Ref CampusConnectUserPool
+
+  # ==========================================
+  # 4. IAM User for Vercel Backend Access
+  # ==========================================
+  CampusConnectVercelUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: !Sub "campusconnect-vercel-${AppEnv}"
+      Policies:
+        - PolicyName: !Sub "campusconnect-vercel-policy-${AppEnv}"
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: DynamoDBSingleTableAccess
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:BatchGetItem
+                  - dynamodb:ConditionCheckItem
+                Resource:
+                  - !GetAtt CampusConnectTable.Arn
+                  - !Sub "${CampusConnectTable.Arn}/index/*"
+              - Sid: S3PosterPresignedAccess
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                Resource:
+                  - !Sub "${EventPostersBucket.Arn}/posters/*"
+              - Sid: CognitoAdminGroupManagement
+                Effect: Allow
+                Action:
+                  - cognito-idp:AdminAddUserToGroup
+                  - cognito-idp:AdminRemoveUserFromGroup
+                  - cognito-idp:AdminListGroupsForUser
+                  - cognito-idp:AdminEnableUser
+                  - cognito-idp:AdminDisableUser
+                Resource:
+                  - !GetAtt CampusConnectUserPool.Arn
+
+Outputs:
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref CampusConnectUserPool
+  UserPoolClientId:
+    Description: Cognito App Client ID
+    Value: !Ref CampusConnectUserPoolClient
+  CognitoHostedUiUrl:
+    Description: Cognito Hosted UI Base URL
+    Value: !Sub "https://${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com"
+  DynamoDBTableName:
+    Description: DynamoDB Table Name
+    Value: !Ref CampusConnectTable
+  EventPostersBucketName:
+    Description: S3 Bucket for Event Posters
+    Value: !Ref EventPostersBucket
+  VercelIamUserName:
+    Description: IAM User for Vercel Backend (generate Access Keys in IAM Console)
+    Value: !Ref CampusConnectVercelUser

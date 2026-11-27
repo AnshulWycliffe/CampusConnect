@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Attendance Scanner — CampusConnect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/components.css" />
+  <link rel="stylesheet" href="../assets/css/dashboard.css" />
+  <link rel="stylesheet" href="../assets/css/responsive.css" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <div id="cc-navbar"></div>
+  <div class="cc-dashboard-shell flex-grow-1">
+    <div id="cc-sidebar"></div>
+    <main class="cc-main-content">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+          <h1 class="h3 mb-1">QR Attendance Scanner</h1>
+          <p class="text-muted-cc small mb-0">Scan student QR tickets to verify and record attendance atomically</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+          <select id="scanner-event-select" class="form-select" style="width: 240px;"></select>
+          <button id="btn-export-att-csv" class="btn btn-cc-outline"><i class="bi bi-download me-1"></i>Attendance CSV</button>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+          <div class="cc-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0">Camera Scanner</h5>
+              <div class="d-flex gap-2">
+                <button id="btn-start-scan" class="btn btn-sm btn-cc-primary">Start Camera</button>
+                <button id="btn-stop-scan" class="btn btn-sm btn-cc-outline">Stop</button>
+              </div>
+            </div>
+            <div id="qr-reader" class="cc-scanner-reader mb-3" style="min-height: 240px;"></div>
+            <div id="scan-result-box" class="mb-3"></div>
+            <hr />
+            <label class="form-label small">Manual Ticket ID Fallback</label>
+            <div class="input-group">
+              <input type="text" id="manual-ticket-input" class="form-control" placeholder="Paste opaque ticket ID..." />
+              <button id="btn-manual-validate" class="btn btn-cc-secondary">Check In</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="cc-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="mb-0">Live Check-In Roster</h5>
+              <span id="att-summary" class="badge bg-light text-dark border">0 / 0 checked in</span>
+            </div>
+            <div class="cc-table-wrapper">
+              <table class="table cc-table">
+                <thead><tr><th>Student</th><th>Email</th><th>Dept</th><th>Status</th><th>Time</th></tr></thead>
+                <tbody id="attendance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="cc-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script type="module">
+    import { renderLayout } from "../components/layout.js";
+    import { requireAuth } from "../assets/js/auth.js";
+    import { api } from "../assets/js/api.js";
+    import { loadAttendanceTable, startQrScanner, stopQrScanner, validateTicketCode } from "../assets/js/scanner.js";
+    import { escapeHtml, getQueryParam, showToast } from "../assets/js/utils.js";
+
+    if (requireAuth(["ORGANIZER", "ADMIN"])) {
+      renderLayout("attendance");
+      const selectEl = document.getElementById("scanner-event-select");
+      const resultEl = document.getElementById("scan-result-box");
+      const tbody = document.getElementById("attendance-tbody");
+      const summaryEl = document.getElementById("att-summary");
+
+      const res = await api.get("/organizer/events");
+      const events = res.items || [];
+      if (events.length > 0) {
+        selectEl.innerHTML = events.map((e) => `<option value="${escapeHtml(e.event_id)}">${escapeHtml(e.title)}</option>`).join("");
+        const preselected = getQueryParam("event_id");
+        if (preselected) selectEl.value = preselected;
+        loadAttendanceTable(selectEl.value, tbody, summaryEl);
+      }
+
+      const refreshTable = () => loadAttendanceTable(selectEl.value, tbody, summaryEl);
+      selectEl.addEventListener("change", refreshTable);
+
+      document.getElementById("btn-start-scan").addEventListener("click", () => {
+        startQrScanner("qr-reader", () => selectEl.value, resultEl, refreshTable);
+      });
+      document.getElementById("btn-stop-scan").addEventListener("click", stopQrScanner);
+      document.getElementById("btn-manual-validate").addEventListener("click", () => {
+        const val = document.getElementById("manual-ticket-input").value;
+        validateTicketCode(selectEl.value, val, resultEl, refreshTable);
+      });
+      document.getElementById("btn-export-att-csv").addEventListener("click", async () => {
+        if (!selectEl.value) return;
+        try {
+          await api.downloadCsv(`/events/${encodeURIComponent(selectEl.value)}/attendance?format=csv`, `attendance-${selectEl.value}.csv`);
+        } catch (err) {
+          showToast(err.message, "danger");
+        }
+      });
+    }
+  </script>
+</body>
+</html>

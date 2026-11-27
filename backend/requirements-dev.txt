@@ -1,0 +1,4 @@
+# Development and testing dependencies (NOT deployed to Lambda)
+-r requirements.txt
+pytest>=8.3.0
+moto[dynamodb,s3,cognitoidp]>=5.0.0

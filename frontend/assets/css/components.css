@@ -1,0 +1,260 @@
+/* CampusConnect Reusable UI Components */
+
+/* Buttons */
+.btn-cc-primary {
+  background-color: var(--cc-primary);
+  border-color: var(--cc-primary);
+  color: #FFFFFF;
+  font-weight: 500;
+  border-radius: var(--cc-radius-sm);
+  padding: 0.5rem 1.1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-cc-primary:hover:not(:disabled) {
+  background-color: var(--cc-primary-hover);
+  border-color: var(--cc-primary-hover);
+  color: #FFFFFF;
+}
+
+.btn-cc-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-cc-secondary {
+  background-color: var(--cc-secondary-teal);
+  border-color: var(--cc-secondary-teal);
+  color: #FFFFFF;
+  font-weight: 500;
+  border-radius: var(--cc-radius-sm);
+}
+
+.btn-cc-secondary:hover:not(:disabled) {
+  background-color: var(--cc-secondary-teal-hover);
+  border-color: var(--cc-secondary-teal-hover);
+  color: #FFFFFF;
+}
+
+.btn-cc-outline {
+  background-color: transparent;
+  border: 1px solid var(--cc-border);
+  color: var(--cc-text);
+  font-weight: 500;
+  border-radius: var(--cc-radius-sm);
+}
+
+.btn-cc-outline:hover:not(:disabled) {
+  background-color: var(--cc-surface-muted);
+  border-color: #CBD5E1;
+  color: var(--cc-text);
+}
+
+/* Cards */
+.cc-card {
+  background-color: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+  box-shadow: var(--cc-shadow-sm);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.cc-card-hover:hover {
+  box-shadow: var(--cc-shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Event Cards */
+.cc-event-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.cc-event-poster {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  background-color: var(--cc-surface-muted);
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-event-poster-placeholder {
+  width: 100%;
+  height: 180px;
+  background-color: #EFF6FF;
+  color: var(--cc-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  border-bottom: 1px solid var(--cc-border);
+}
+
+/* Status & Category Badges */
+.cc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.cc-badge-published, .cc-badge-confirmed, .cc-badge-active, .cc-badge-attended {
+  background-color: var(--cc-success-bg);
+  color: var(--cc-success);
+}
+
+.cc-badge-draft, .cc-badge-pending {
+  background-color: var(--cc-warning-bg);
+  color: #B45309;
+}
+
+.cc-badge-cancelled, .cc-badge-suspended {
+  background-color: var(--cc-danger-bg);
+  color: var(--cc-danger);
+}
+
+.cc-badge-category, .cc-badge-completed {
+  background-color: var(--cc-info-bg);
+  color: var(--cc-primary);
+}
+
+/* Forms */
+.cc-form-control, .form-control, .form-select {
+  border-color: var(--cc-border);
+  border-radius: var(--cc-radius-sm);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.95rem;
+  color: var(--cc-text);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--cc-primary-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.form-label {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--cc-text);
+  margin-bottom: 0.35rem;
+}
+
+/* Tables */
+.cc-table-wrapper {
+  background-color: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+  overflow-x: auto;
+}
+
+.cc-table {
+  margin-bottom: 0;
+}
+
+.cc-table thead th {
+  background-color: var(--cc-surface-muted);
+  color: var(--cc-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--cc-border);
+  padding: 0.85rem 1rem;
+}
+
+.cc-table tbody td {
+  padding: 0.9rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cc-border);
+  font-size: 0.92rem;
+}
+
+/* Skeletons */
+.cc-skeleton {
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: cc-skeleton-loading 1.4s infinite;
+  border-radius: var(--cc-radius-sm);
+}
+
+@keyframes cc-skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Empty State */
+.cc-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background-color: var(--cc-surface);
+  border: 1px dashed #CBD5E1;
+  border-radius: var(--cc-radius-md);
+}
+
+.cc-empty-state i {
+  font-size: 2.5rem;
+  color: var(--cc-text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+/* Toast Container */
+.cc-toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 360px;
+}
+
+.cc-toast {
+  background-color: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-left: 4px solid var(--cc-primary-blue);
+  border-radius: var(--cc-radius-sm);
+  box-shadow: var(--cc-shadow-lg);
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+}
+
+.cc-toast-success { border-left-color: var(--cc-success); }
+.cc-toast-warning { border-left-color: var(--cc-warning); }
+.cc-toast-danger  { border-left-color: var(--cc-danger); }
+
+/* Digital Ticket */
+.cc-ticket-card {
+  max-width: 440px;
+  margin: 0 auto;
+  background-color: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-lg);
+  box-shadow: var(--cc-shadow-md);
+  overflow: hidden;
+}
+
+.cc-ticket-header {
+  background-color: var(--cc-primary);
+  color: #FFFFFF;
+  padding: 1.5rem;
+}
+
+.cc-ticket-qr-box {
+  background-color: #FFFFFF;
+  border: 1px solid var(--cc-border);
+  border-radius: var(--cc-radius-md);
+  padding: 1.25rem;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
