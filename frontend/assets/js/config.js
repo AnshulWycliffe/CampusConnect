@@ -19,7 +19,7 @@ export const IS_LOCAL_DEV = isLocalHost && !window.CAMPUSCONNECT_CLIENT_ID;
  * Initializes runtime configuration by fetching environment variables from /api/config
  */
 export async function initConfig() {
-  if (CONFIG.isLoaded) return CONFIG;
+  if (CONFIG.isLoaded && CONFIG.COGNITO_CLIENT_ID && CONFIG.COGNITO_DOMAIN) return CONFIG;
   try {
     const res = await fetch(`${CONFIG.API_BASE_URL}/config`);
     if (res.ok) {
@@ -28,11 +28,17 @@ export async function initConfig() {
         if (json.data.cognitoClientId) CONFIG.COGNITO_CLIENT_ID = json.data.cognitoClientId;
         if (json.data.cognitoDomain) CONFIG.COGNITO_DOMAIN = json.data.cognitoDomain;
       }
+      if (CONFIG.COGNITO_CLIENT_ID && CONFIG.COGNITO_DOMAIN) {
+        CONFIG.isLoaded = true;
+      } else {
+        console.error("/api/config missing fields:", json?.data);
+      }
+    } else {
+      console.error("/api/config HTTP error:", res.status);
     }
   } catch (err) {
     console.warn("Could not fetch remote /config, using defaults", err);
   }
-  CONFIG.isLoaded = true;
   return CONFIG;
 }
 

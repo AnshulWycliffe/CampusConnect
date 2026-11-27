@@ -44,7 +44,11 @@ function getLogoutUri() {
 export async function startLogin(isSignup = false) {
   await initConfig();
   if (!CONFIG.COGNITO_CLIENT_ID || !CONFIG.COGNITO_DOMAIN) {
-    throw new Error("Cognito is not configured. Please ensure environment variables are set.");
+    const missing = [
+      !CONFIG.COGNITO_CLIENT_ID && "COGNITO_CLIENT_ID",
+      !CONFIG.COGNITO_DOMAIN && "COGNITO_DOMAIN",
+    ].filter(Boolean).join(", ");
+    throw new Error(`Cognito not configured (missing: ${missing}). Check Vercel env vars and redeploy.`);
   }
   const { verifier, challenge } = await generatePkcePair();
   const state = base64UrlEncode(window.crypto.getRandomValues(new Uint8Array(16)));
